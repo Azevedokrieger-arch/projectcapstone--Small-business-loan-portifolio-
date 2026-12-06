@@ -55,7 +55,7 @@ print("Created the score_group column based on credit_score")
 
 # Data analysis and visualization
 
-print("Whenever the credit score is low, owners cause greater losses?")
+print("Do borrowers with lower credit scores have higher default rates?")
 default_by_score = datafile.groupby('score_group', observed=True)['is_default'].mean()*100
 print("Answer for question 1:", default_by_score.round(1))
 
@@ -64,15 +64,15 @@ print("Creating the bar chart for default rates by credit score group")
 plt.figure(figsize=(8, 5))
 bars = plt.bar(default_by_score.index, default_by_score, color=['#48ff00', '#b0b0b0', '#b0b0b0'])
 plt.axhline(y=default_by_score.mean(), color='black', linestyle='--', label='Average Default Rate')
-plt.title('Low credit score, cause greater losses')     
-plt.xlabel('Credit group of each owner')
-plt.ylabel('Loans that are not paid off (%)')
+plt.title('Loan Default Rate by Credit Score')
+plt.xlabel('Credit Score Group')
+plt.ylabel('Default Rate (%)')
 plt.legend()
 plt.tight_layout()
 plt.savefig('./charts/low_credit_score_cause_greater_losses.png')
 plt.show()
 
-print("Which sectors causes greater losses?")
+print("Which industries have the highest default rates?")
 default_by_industry = (datafile.groupby('industry')['is_default'].mean()*100).sort_values()   
 print("Answer for question 2:", default_by_industry.round(1))
 
@@ -82,16 +82,16 @@ colors[-1] = "#FF0505"
 
 plt.figure(figsize=(8, 5))
 plt.barh(default_by_industry.index, default_by_industry.values, color=colors)
-plt.axvline(x=default_by_industry.mean(), color='black', linestyle='--', label='Average Default Rate')
-plt.title('Which sectors causes greater losses?')
-plt.xlabel('Loans that are not paid off (%)')
+plt.axvline(x=default_by_industry.mean(), color='black', linestyle='--', label='Average Group Default Rate')
+plt.title('Loan Default Rate by Industry')
+plt.xlabel('Default Rate (%)')
 plt.ylabel('Industry')
 plt.legend()
 plt.tight_layout()
-plt.savefig('./charts/which_sectors_causes_greater_losses.png')
+plt.savefig('./charts/which_industries_have_the_highest_default_rates.png')
 plt.show()
 
-print("Which regions causes greater profit?")
+print("Which regions generate the highest profits?")
 
 profit_by_region = (datafile.groupby('region')['profit'].sum()/1_000).sort_values()
 colors = ["#f80000" if value < 0 else "#48ff00" for value in profit_by_region]
@@ -99,11 +99,11 @@ print("Answer for question 3:", profit_by_region.round(2))
 plt.figure(figsize=(8, 5))
 plt.barh(profit_by_region.index, profit_by_region.values, color=colors)
 plt.axvline(x=profit_by_region.mean(), color='black', linestyle='--', label='Average Profit')
-plt.title('Which regions causes greater profit?')
-plt.xlabel('Total Profit (in thousands)')
+plt.title('Total Profit by Region')
+plt.xlabel('Total Profit ($ thousands)')
 plt.ylabel('Region')
 plt.tight_layout()
-plt.savefig('./charts/which_regions_causes_greater_profit.png')
+plt.savefig('./charts/which_regions_generate_the_highest_profits.png')
 plt.show()
 
 

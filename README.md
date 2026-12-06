@@ -1,91 +1,37 @@
-ISM2411 Capstone — Small Business Loan Portifolio Analysis
-Author: Joaquim Azevedo Krieger
-Date:   December 5th, 2026 
 
-Business Questions:
-  1. Whenever the credit score is low, owners cause greater losses?
-  2. Which sectors causes greater losses?
-  3. Which regions causes greater profit?
+# ISM2411 Capstone — Small-Business Loan Portfolio Analysis
 
-AI Disclosure: [What, if anything, you used AI for]
-"""
+## Video Presentation
 
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
+[![Capstone Video](https://img.youtube.com/vi/C_QqMz1dAV8/0.jpg)](https://youtu.be/C_QqMz1dAV8)
 
-# ── 1. LOAD ───────────────────────────────────────────────────
-DATA_FILE = "data/capstone_retail.csv"   # ← your dataset's file
-df = pd.read_csv(DATA_FILE)
-print("Raw shape:", df.shape)
-print(df.head())
-df.info()
-print(df.isnull().sum())
+## How to Run
 
-# ── 2. CLEAN ──────────────────────────────────────────────────
-# Document every decision with a comment explaining WHY.
+1. Download or clone this repository.
+2. Open the project folder in VS Code.
+3. Install the required libraries: `pip3 install pandas matplotlib`
+4. Run the program: `python3 capstone.py`
 
-# Standardize column names
-df.columns = df.columns.str.lower().str.replace(" ", "_")
+## Project Overview
 
-# Drop rows missing essential identifiers
-# Reason: cannot attribute revenue without an order date
-df = df.dropna(subset=["order_date"])
+This project analyzes a fictional small-business loan portfolio from a Florida community bank. The original dataset contains 5,000 rows and 11 columns.
 
-# Parse order_date — coerce bad dates to NaT
-df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+## Business Questions
 
-# Fix unit_price: strip "$" and ",", convert to float
-df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
-df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
+1. Do borrowers with lower credit scores have higher default rates?
+2. Which industries have the highest default rates?
+3. Which regions generate the highest profits?
 
-# Exclude returns (negative unit_price)
-# Reason: question focuses on forward sales; returns analyzed separately
-df = df[df["unit_price"] >= 0]
+## Project Structure
 
-# Remove impossible values that describe() reveals
-# Reason: a quantity of 9999 is a placeholder someone typed, not a real order
-df = df[df["quantity_sold"] != 9999]
+- `data/` - Dataset
+- `charts/` - Data visualizations
+- `report/` - Written report
+- `capstone.py` - Python analysis
+- `.gitignore` - Git exclusion rules
 
-# Fill missing quantity_sold with median (low %, aggregate impact minimal)
-df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
+## AI Disclosure
 
-# Fix category typos: case and spaces first, then the misspellings
-# that value_counts() shows
-df["product_category"] = df["product_category"].str.strip().str.title()
-df["product_category"] = df["product_category"].replace(
-    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
-)
+ChatGPT was used to assist with Python and Matplotlib syntax, review chart labels, organize the README documentation, and also help me organize the written report. 
 
-# Remove duplicates
-df = df.drop_duplicates()
-print("Clean shape:", df.shape)
 
-# ── 3. DERIVED COLUMNS ────────────────────────────────────────
-df["revenue"] = df["unit_price"] * df["quantity_sold"]
-df["month"] = df["order_date"].dt.month
-df["quarter"] = df["order_date"].dt.quarter
-
-# ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
-print("\nDescriptive stats (clean):")
-print(df.describe())
-print("\nRevenue by region:")
-print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
-
-# ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
-# [State your question in a comment]
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
-# [Write a one-sentence finding in a comment]
-
-# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
-
-# ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
-
-# ── 8. SAVE CLEAN DATA ────────────────────────────────────────
-df.to_csv("data/clean_data.csv", index=False)
-print("\nCapstone complete. Clean data saved to data/clean_data.csv")
